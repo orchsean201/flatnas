@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>我的导航</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{color:#fff;background:#0b2a5b;overflow-x:hidden}
+#bg{position:fixed;inset:-30px;background-size:cover;background-position:center;z-index:-2;transition:opacity .6s}
+#mask{position:fixed;inset:0;background:linear-gradient(180deg,rgba(6,24,54,.42),rgba(6,24,54,.18) 40%,rgba(6,24,54,.5));z-index:-1}
+.wrap{position:relative;max-width:1320px;margin:0 auto;padding:26px 22px 70px}
+.topbar{display:flex;justify-content:flex-end;gap:10px}
+.topbar button{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:7px 16px;font-size:13.5px;cursor:pointer;backdrop-filter:blur(10px)}
+.topbar button:hover{background:rgba(255,255,255,.3)}
+.clock{text-align:center;margin-top:26px}
+.clock .time{font-size:64px;font-weight:200;letter-spacing:3px;text-shadow:0 3px 24px rgba(0,0,0,.45);line-height:1.05}
+.clock .date{font-size:15.5px;opacity:.92;margin-top:4px;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.search{max-width:660px;margin:24px auto 6px;display:flex;align-items:center;background:rgba(255,255,255,.94);border-radius:999px;box-shadow:0 10px 34px rgba(0,0,0,.3);overflow:hidden}
+.search select{border:0;background:transparent;padding:0 4px 0 20px;font-size:14px;color:#333;outline:none;cursor:pointer}
+.search input{flex:1;border:0;outline:none;padding:15px 10px;font-size:15.5px;background:transparent;color:#1c2733;min-width:0}
+.search button{border:0;background:transparent;padding:0 24px;font-size:20px;cursor:pointer;color:#1a5a9e;line-height:1}
+.widgets{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:28px 0 4px}
+.widget{background:rgba(255,255,255,.15);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.24);border-radius:20px;padding:16px 18px;min-height:112px;box-shadow:0 8px 26px rgba(0,0,0,.18)}
+.widget h4{font-size:13px;opacity:.85;font-weight:500;margin-bottom:8px;letter-spacing:1px}
+.widget .big{font-size:36px;font-weight:300;line-height:1.1}
+.widget p{font-size:13.5px;opacity:.95;line-height:1.75}
+.widget ol{margin-left:18px;font-size:13.5px;line-height:1.85}
+.widget ol a{color:#fff;text-decoration:none}
+.widget ol a:hover{text-decoration:underline}
+.tabs{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:30px 0 20px}
+.tab{padding:8px 18px;border-radius:999px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.22);cursor:pointer;font-size:14.5px;backdrop-filter:blur(10px);transition:.15s;user-select:none}
+.tab:hover{background:rgba(255,255,255,.3)}
+.tab.on{background:#fff;color:#123f7d;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:22px 12px}
+.cell{text-align:center;cursor:pointer;text-decoration:none;color:#fff}
+.cell .ico{width:60px;height:60px;margin:0 auto;border-radius:17px;background:rgba(255,255,255,.96);display:flex;align-items:center;justify-content:center;box-shadow:0 7px 18px rgba(0,0,0,.25);transition:transform .15s;overflow:hidden}
+.cell:hover .ico{transform:translateY(-4px) scale(1.06)}
+.cell img{width:38px;height:38px;object-fit:contain;border-radius:9px}
+.cell .letter{font-size:25px;font-weight:600;color:#1a5a9e}
+.cell .name{margin-top:8px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 7px rgba(0,0,0,.55)}
+.gtitle{grid-column:1/-1;font-size:16px;font-weight:600;margin:14px 2px -4px;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.foot{text-align:center;margin-top:52px;font-size:12.5px;opacity:.7}
+.foot a{color:#fff}
+.modal{position:fixed;inset:0;background:rgba(4,16,38,.55);display:none;align-items:center;justify-content:center;z-index:50;backdrop-filter:blur(6px)}
+.modal.show{display:flex}
+.card{background:#fff;color:#1c2733;border-radius:20px;padding:28px;width:min(92vw,360px);box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.card h3{font-size:19px;margin-bottom:18px;text-align:center}
+.card input{width:100%;padding:13px 15px;border:1px solid #d7dee8;border-radius:12px;font-size:15px;margin-bottom:12px;outline:none}
+.card input:focus{border-color:#1a5a9e}
+.card .go{width:100%;padding:13px;border:0;border-radius:12px;background:#1a5a9e;color:#fff;font-size:15.5px;cursor:pointer}
+.card .err{color:#d33;font-size:13px;min-height:18px;text-align:center;margin-top:10px}
+@media(max-width:640px){.clock .time{font-size:46px}.grid{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:18px 6px}.cell .ico{width:52px;height:52px;border-radius:15px}}
+</style>
+</head>
+<body>
+<div id="bg"></div><div id="mask"></div>
+<div class="wrap">
+  <div class="topbar">
+    <button id="btnAdd">＋ 添加网址</button>
+    <button id="btnOld" onclick="location.href='/index-old.html'">旧版</button>
+    <button id="btnAuth">登录</button>
+  </div>
+  <div class="clock"><div class="time" id="time">--:--:--</div><div class="date" id="date"></div></div>
+  <form class="search" onsubmit="return goSearch(event)">
+    <select id="eng">
+      <option value="https://www.baidu.com/s?wd=">百度</option>
+      <option value="https://www.google.com/search?q=">Google</option>
+      <option value="https://www.bing.com/search?q=">必应</option>
+    </select>
+    <input id="q" placeholder="输入搜索内容" autocomplete="off">
+    <button type="submit" aria-label="搜索">⌕</button>
+  </form>
+  <div class="widgets">
+    <div class="widget"><h4>日历</h4><div class="big" id="calday">-</div><p id="calinfo"></p></div>
+    <div class="widget"><h4>天气</h4><div class="big" id="wtemp">--°</div><p id="winfo">加载中…</p></div>
+    <div class="widget"><h4>热搜</h4><ol id="hot"><li>加载中…</li></ol></div>
+    <div class="widget"><h4>今日诗词</h4><p id="poem">凄凉别后两应同，最是不胜清怨月明中。</p></div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div class="grid" id="grid"></div>
+  <div class="foot">我的导航 · <span id="count"></span></div>
+</div>
+<div class="modal" id="modal">
+  <div class="card">
+    <h3>登录</h3>
+    <input id="lu" placeholder="用户名" autocomplete="username">
+    <input id="lp" type="password" placeholder="密码" autocomplete="current-password">
+    <button class="go" id="btnLogin">登录</button>
+    <div class="err" id="lerr"></div>
+  </div>
+</div>
+<div class="modal" id="addModal">
+  <div class="card">
+    <h3>添加网址</h3>
+    <input id="au" placeholder="粘贴网址，如 https://example.com">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+      <div class="ico" style="width:52px;height:52px;border-radius:14px;background:#eef3fa;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none"><span class="letter" id="aicoLetter">?</span><img id="aico" style="width:34px;height:34px;display:none"></div>
+      <input id="at" placeholder="名称" style="margin:0">
+    </div>
+    <select id="ag" style="width:100%;padding:13px 15px;border:1px solid #d7dee8;border-radius:12px;font-size:15px;margin-bottom:12px;background:#fff"></select>
+    <button class="go" id="btnDoAdd">添加</button>
+    <div class="err" id="aerr"></div>
+  </div>
+</div>
+<script>
+let GROUPS=[],cur=-1;
+const $=id=>document.getElementById(id);
+function token(){return localStorage.getItem('flat-nas-token')||''}
+async function load(){
+  const h={};const t=token();if(t)h.Authorization='Bearer '+t;
+  try{
+    const r=await fetch('/api/data',{headers:h});
+    const d=await r.json();
+    GROUPS=d.groups||[];
+    const bg=(d.appConfig&&d.appConfig.background)||'';
+    if(bg){$('bg').style.backgroundImage=`url("${bg}")`;$('bg').style.filter=`blur(${(d.appConfig.backgroundBlur||0)/2}px)`;}
+    else{$('bg').style.background='linear-gradient(180deg,#0b2a5b,#1a5a9e 60%,#0e3a6e)';}
+    $('count').textContent='共 '+GROUPS.reduce((s,g)=>s+g.items.length,0)+' 条';
+    $('btnAuth').textContent=t?'退出':'登录';
+    renderTabs();show(cur);
+  }catch(e){$('grid').innerHTML='<div class="gtitle">加载失败，刷新试试</div>';}
+}
+function renderTabs(){
+  const tabs=$('tabs');tabs.innerHTML='';
+  const mk=(name,i)=>{const s=document.createElement('span');s.className='tab'+(cur===i?' on':'');s.textContent=name;s.onclick=()=>{cur=i;renderTabs();show(i)};tabs.appendChild(s);};
+  mk('全部',-1);
+  GROUPS.forEach((g,i)=>mk(g.title,i));
+}
+function cell(l){
+  const host=(()=>{try{return new URL(l.url).hostname}catch(e){return ''}})();
+  const chain=[];
+  if(host){
+    chain.push('https://'+host+'/apple-touch-icon.png');
+    chain.push('https://logo.clearbit.com/'+host+'?size=128');
+    chain.push('https://www.google.com/s2/favicons?domain='+host+'&sz=128');
+    chain.push('https://'+host+'/favicon.ico');
+    chain.push('https://icons.duckduckgo.com/ip3/'+host+'.ico');
+    chain.push('https://icon.horse/icon/'+host);
+    chain.push('https://favicon.im/'+host+'?larger=true');
+    chain.push('https://unavatar.io/'+host);
+  }
+  if(l.icon)chain.push(l.icon);
+  const ico=chain.length?`<img src="${chain[0]}" data-chain="${chain.slice(1).join('|')}" loading="lazy" onerror="iconNext(this,'${(l.title||'?')[0]}')" onload="iconCheck(this,'${(l.title||'?')[0]}')">`:`<span class="letter">${(l.title||'?')[0]}</span>`;
+  return `<a class="cell" href="${l.url}" target="_blank" rel="noopener" title="${l.title}"><div class="ico">${ico}</div><div class="name">${l.title}</div></a>`;
+}
+function show(i){
+  const grid=$('grid');
+  if(i<0){grid.innerHTML=GROUPS.map(g=>`<div class="gtitle">${g.title}</div>`+g.items.map(cell).join('')).join('');}
+  else{grid.innerHTML=GROUPS[i].items.map(cell).join('');}
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function iconNext(img,letter){
+  const rest=(img.dataset.chain||'').split('|').filter(Boolean);
+  if(rest.length){img.dataset.chain=rest.slice(1).join('|');img.src=rest[0];}
+  else if(img.dataset.small){img.removeAttribute('onerror');img.removeAttribute('onload');img.src=img.dataset.small;}
+  else img.outerHTML='<span class=letter>'+letter+'</span>';
+}
+function iconCheck(img,letter){
+  if(img.naturalWidth>=32)return;
+  if(!img.dataset.small)img.dataset.small=img.src;
+  iconNext(img,letter);
+}
+function goSearch(e){e.preventDefault();const q=$('q').value.trim();if(q)window.open($('eng').value+encodeURIComponent(q));return false;}
+function tick(){
+  const n=new Date(),p=x=>String(x).padStart(2,'0'),wk='日一二三四五六'[n.getDay()];
+  $('time').textContent=`${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;
+  $('date').textContent=`${n.getMonth()+1}月${n.getDate()}日 星期${wk}`;
+  $('calday').textContent=n.getDate();
+  $('calinfo').textContent=`${n.getFullYear()}年${n.getMonth()+1}月 · 星期${wk}`;
+}
+tick();setInterval(tick,1000);
+const WCODE={0:'晴',1:'晴间多云',2:'多云',3:'阴',45:'雾',48:'雾',51:'小雨',53:'小雨',55:'小雨',61:'雨',63:'雨',65:'大雨',71:'小雪',73:'雪',75:'大雪',80:'阵雨',81:'阵雨',82:'暴雨',95:'雷阵雨'};
+async function weather(lat,lon,label){
+  try{
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto`);
+    const d=await r.json();
+    $('wtemp').textContent=Math.round(d.current.temperature_2m)+'°';
+    $('winfo').innerHTML=`${label} · ${WCODE[d.current.weather_code]||''}<br>${Math.round(d.daily.temperature_2m_min[0])}° ~ ${Math.round(d.daily.temperature_2m_max[0])}°`;
+  }catch(e){$('winfo').textContent='天气加载失败';}
+}
+if(navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>weather(p.coords.latitude,p.coords.longitude,'当前位置'),()=>weather(39.91,116.4,'北京'),{timeout:4000});}
+else weather(39.91,116.4,'北京');
+(async()=>{
+  try{
+    const r=await fetch('https://api-hot.imsyy.top/baidu');
+    const d=await r.json();
+    const list=(d.data||[]).slice(0,4);
+    if(list.length)$('hot').innerHTML=list.map(x=>`<li><a href="${x.url||x.mobileUrl||'#'}" target="_blank" rel="noopener">${x.title}</a></li>`).join('');
+    else throw 0;
+  }catch(e){$('hot').innerHTML='<li>热搜加载失败</li>';}
+})();
+(async()=>{
+  try{
+    const r=await fetch('https://v1.jinrishici.com/all.json');
+    const d=await r.json();
+    if(d.content)$('poem').textContent=d.content;
+  }catch(e){}
+})();
+$('btnAuth').onclick=()=>{
+  if(token()){localStorage.removeItem('flat-nas-token');localStorage.removeItem('flat-nas-username');cur=-1;load();}
+  else{$('modal').classList.add('show');$('lu').focus();}
+};
+$('modal').onclick=e=>{if(e.target.id==='modal')$('modal').classList.remove('show');};
+async function doLogin(){
+  $('lerr').textContent='';
+  try{
+    const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('lu').value.trim(),password:$('lp').value})});
+    if(!r.ok)throw new Error('用户名或密码不对');
+    const d=await r.json();
+    localStorage.setItem('flat-nas-token',d.token);
+    if(d.username)localStorage.setItem('flat-nas-username',d.username);
+    $('modal').classList.remove('show');$('lp').value='';
+    load();
+  }catch(e){$('lerr').textContent=e.message||'登录失败';}
+}
+$('btnLogin').onclick=doLogin;
+$('lp').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+let addIcon='';
+function parseUrl(v){v=v.trim();if(!v)return null;if(!/^https?:\/\//i.test(v))v='https://'+v;try{return new URL(v)}catch(e){return null}}
+$('btnAdd').onclick=()=>{
+  if(!token()){$('modal').classList.add('show');return;}
+  $('ag').innerHTML=GROUPS.map((g,i)=>`<option value="${i}">${g.title}</option>`).join('');
+  if(cur>=0)$('ag').value=cur;
+  $('addModal').classList.add('show');$('au').focus();
+};
+$('addModal').onclick=e=>{if(e.target.id==='addModal')$('addModal').classList.remove('show');};
+$('au').addEventListener('input',()=>{
+  const u=parseUrl($('au').value);const img=$('aico'),letter=$('aicoLetter');
+  if(!u){img.style.display='none';letter.style.display='';letter.textContent='?';addIcon='';return;}
+  if(!$('at').value)$('at').placeholder=u.hostname.replace(/^www\./,'');
+  const chain=['https://'+u.hostname+'/apple-touch-icon.png','https://logo.clearbit.com/'+u.hostname+'?size=128','https://www.google.com/s2/favicons?domain='+u.hostname+'&sz=128','https://'+u.hostname+'/favicon.ico','https://icons.duckduckgo.com/ip3/'+u.hostname+'.ico','https://icon.horse/icon/'+u.hostname,'https://favicon.im/'+u.hostname+'?larger=true','https://unavatar.io/'+u.hostname];
+  addIcon=chain[0];
+  img.onerror=()=>{chain.shift();if(chain.length){addIcon=chain[0];img.src=chain[0];}else{img.style.display='none';letter.style.display='';letter.textContent=u.hostname[0].toUpperCase();addIcon='';}};
+  img.onload=()=>{img.style.display='';letter.style.display='none';};
+  img.src=chain[0];
+});
+$('btnDoAdd').onclick=async()=>{
+  const u=parseUrl($('au').value);
+  if(!u){$('aerr').textContent='网址不对';return;}
+  $('aerr').textContent='保存中…';
+  try{
+    const h={Authorization:'Bearer '+token()};
+    const d=await (await fetch('/api/data',{headers:h})).json();
+    const gi=parseInt($('ag').value);
+    d.groups[gi].items.push({id:String(Date.now()),title:$('at').value.trim()||u.hostname.replace(/^www\./,''),url:u.href,lanUrl:u.href,icon:addIcon,isPublic:false,description1:'',description2:'',description3:'',color:'bg-blue-50 text-blue-600',titleColor:'#111827',backgroundBlur:6,backgroundImage:'',backgroundMask:0.3});
+    const r=await fetch('/api/save',{method:'POST',headers:{...h,'Content-Type':'application/json'},body:JSON.stringify(d)});
+    if(!r.ok)throw new Error('保存失败');
+    $('addModal').classList.remove('show');$('au').value='';$('at').value='';$('aerr').textContent='';
+    cur=gi;load();
+  }catch(e){$('aerr').textContent=e.message||'保存失败';}
+};
+load();
+</script>
+</body>
+</html>
